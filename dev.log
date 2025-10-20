@@ -1,0 +1,14 @@
+
+> codeguide-starter-fullstack@0.1.0 dev
+> next dev --turbopack --hostname 127.0.0.1 --port 4000
+
+ ⨯ Failed to start server
+Error: listen EPERM: operation not permitted 127.0.0.1:4000
+    at <unknown> (Error: listen EPERM: operation not permitted 127.0.0.1:4000) {
+  code: 'EPERM',
+  errno: -1,
+  syscall: 'listen',
+  address: '127.0.0.1',
+  port: 4000
+}
+[?25h

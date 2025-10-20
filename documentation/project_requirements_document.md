@@ -1,117 +1,149 @@
-# Project Requirements Document: codeguide-starter
+# Project Requirements Document: RaportSiswa
 
 ---
 
 ## 1. Project Overview
 
-The **codeguide-starter** project is a boilerplate web application that provides a ready-made foundation for any web project requiring secure user authentication and a post-login dashboard. It sets up the common building blocks—sign-up and sign-in pages, API routes to handle registration and login, and a simple dashboard interface driven by static data. By delivering this skeleton, it accelerates development time and ensures best practices are in place from day one.
+**RaportSiswa** is a multi-tenant, offline-first platform that membantu sekolah-sekolah di Indonesia mengelola proses penilaian harian, capaian kompetensi, dan penerbitan rapor digital secara terpadu. Sistem mendukung berbagai kurikulum (Kurikulum Merdeka, K13, atau kustom), menyediakan portal nilai untuk guru dan siswa, serta mengelola paket langganan Free dan Pro dengan pembeda pada batas kuota penggunaan.
 
-This starter kit is being built to solve the friction developers face when setting up repeated common tasks: credential handling, session management, page routing, and theming. Key objectives include: 1) delivering a fully working authentication flow (registration & login), 2) providing a gated dashboard area upon successful login, 3) establishing a clear, maintainable project structure using Next.js and TypeScript, and 4) demonstrating a clean theming approach with global and section-specific CSS. Success is measured by having an end-to-end login journey in under 200 lines of code and zero runtime type errors.
+Platform ini diintegrasikan dengan Supabase (PostgreSQL, Auth, Storage) dan dirancang untuk beroperasi secara mulus baik online maupun offline (IndexedDB/SQLite + antrean sinkronisasi). Sistem dilengkapi fitur audit, jejak perubahan, serta mekanisme keamanan berbasis Row Level Security agar setiap peran (guru, siswa, superadmin) hanya dapat mengakses data yang relevan.
 
 ---
 
 ## 2. In-Scope vs. Out-of-Scope
 
-### In-Scope (Version 1)
-- User registration (sign-up) form with validation
-- User login (sign-in) form with validation
-- Next.js API routes under `/api/auth/route.ts` handling:
-  - Credential validation
-  - Password hashing (e.g., bcrypt)
-  - Session creation or JWT issuance
-- Protected dashboard pages under `/dashboard`:
-  - `layout.tsx` wrapping dashboard content
-  - `page.tsx` rendering static data from `data.json`
-- Global application layout in `/app/layout.tsx`
-- Basic styling via `globals.css` and `dashboard/theme.css`
-- TypeScript strict mode enabled
+### In-Scope (Versi 1)
+- Multi-tenant management untuk banyak sekolah.
+- Autentikasi dan otorisasi berbasis Supabase dengan peran: Superadmin, Admin Sekolah, Guru, Siswa.
+- Pengelolaan tahun ajaran, semester, kurikulum (Merdeka/K13/kustom) dan kompetensi.
+- Manajemen kelas, mapel, dan penugasan guru ke kelas+mapel (termasuk homeroom opsional).
+- Input nilai cepat via grid spreadsheet dengan validasi skala, tagging kompetensi, bobot, lampiran bukti, dan rekomendasi remedial otomatis.
+- Pelaporan capaian kompetensi, rekap nilai, analitik tren kelas, deteksi outlier, dan status ketuntasan.
+- Penyusunan dan penerbitan rapor (narasi otomatis+manual, tanda tangan digital, export PDF/Excel, share link aman).
+- Portal siswa untuk melihat nilai, grafik progres, catatan guru, dan mengunduh rapor online/offline.
+- Impor/ekspor data (siswa, kelas, penilaian, rapor) dengan mapping kolom dan laporan error.
+- Mode offline-first dengan antrean sinkronisasi, deteksi konflik, dan mekanisme last-writer-wins plus audit trail.
+- Manajemen paket Free vs Pro: konfigurasi kuota siswa, kelas, penilaian/bulan, storage, ekspor, share rapor.
+- Promosi dan kupon untuk sekolah, serta dashboard pemantauan penggunaan (usage meter).
+- Audit log yang mencatat perubahan penting.
 
-### Out-of-Scope (Later Phases)
-- Integration with a real database (PostgreSQL, MongoDB, etc.)
-- Advanced authentication flows (password reset, email verification, MFA)
-- Role-based access control (RBAC)
-- Multi-tenant or white-label theming
-- Unit, integration, or end-to-end testing suites
-- CI/CD pipeline and production deployment scripts
-
----
-
-## 3. User Flow
-
-A new visitor lands on the root URL and sees a welcome page with options to **Sign Up** or **Sign In**. If they choose Sign Up, they fill in their email, password, and hit “Create Account.” The form submits to `/api/auth/route.ts`, which hashes the password, creates a new user session or token, and redirects them to the dashboard. If any input is invalid, an inline error message explains the issue (e.g., “Password too short”).
-
-Once authenticated, the user is taken to the `/dashboard` route. Here they see a sidebar or header defined by `dashboard/layout.tsx`, and the main panel pulls in static data from `data.json`. They can log out (if that control is present), but otherwise their entire session is managed by server-side cookies or tokens. Returning users go directly to Sign In, submit credentials, and upon success they land back on `/dashboard`. Any unauthorized access to `/dashboard` redirects back to Sign In.
+### Out-of-Scope (Akan Datang)
+- Integrasi pembayaran otomatis (otomasi upgrade paket via payment gateway).
+- Integrasi layanan komunikasi eksternal (WhatsApp gateway, SMS broadcast).
+- Kustomisasi desain rapor tingkat lanjut (drag-and-drop template builder).
+- Machine learning untuk prediksi performa siswa atau rekomendasi personalisasi lanjutan.
+- Fitur e-learning lengkap (materi, forum diskusi, penjadwalan kelas daring).
 
 ---
 
-## 4. Core Features
+## 3. User Flow Tingkat Tinggi
 
-- **Sign-Up Page (`/app/sign-up/page.tsx`)**: Form fields for email & password, client-side validation, POST to `/api/auth`.
-- **Sign-In Page (`/app/sign-in/page.tsx`)**: Form fields for email & password, client-side validation, POST to `/api/auth`.
-- **Authentication API (`/app/api/auth/route.ts`)**: Handles both registration and login based on HTTP method, integrates password hashing (bcrypt) and session or JWT logic.
-- **Global Layout (`/app/layout.tsx` + `globals.css`)**: Shared header, footer, and CSS resets across all pages.
-- **Dashboard Layout (`/app/dashboard/layout.tsx` + `dashboard/theme.css`)**: Sidebar or top nav for authenticated flows, section-specific styling.
-- **Dashboard Page (`/app/dashboard/page.tsx`)**: Reads `data.json`, renders it as cards or tables.
-- **Static Data Source (`/app/dashboard/data.json`)**: Example dataset to demo dynamic rendering.
-- **TypeScript Configuration**: `tsconfig.json` with strict mode and path aliases (if any).
+1. **Superadmin/Admin Sekolah** membuat sekolah, mengatur tahun ajaran, kurikulum, dan mengimpor data awal siswa/guru/kelas.
+2. **Superadmin** menentukan paket (Free/Pro), kuota, dan promo yang berlaku untuk sekolah tersebut.
+3. **Guru** masuk, melihat daftar kelas pada tahun ajaran aktif, memilih mapel, membuat penilaian baru (tanggal, jenis, bobot, kompetensi), lalu mengisi grid nilai. Data tersimpan lokal jika offline dan tersinkron saat online.
+4. **Guru** meninjau analitik kelas: rata-rata, median, ketuntasan, outlier, serta rekomendasi remedial otomatis.
+5. **Guru/Wali Kelas** menyusun rapor: komposisi nilai akhir per mapel, narasi capaian (otomatis + edit manual), tanda tangan digital, rekap kehadiran, kemudian mem-publish.
+6. **Siswa** menerima notifikasi saat nilai atau rapor dipublish, masuk ke portal siswa, meninjau nilai per kompetensi, grafik progres, catatan guru, dan mengunduh rapor dalam bentuk PDF atau akses online melalui link/token aman.
+7. **Superadmin** memantau penggunaan kuota, melihat audit log, dan mengelola promo atau batasan jika sekolah mendekati limit.
+
+---
+
+## 4. Core Features per Persona
+
+### Guru
+- **Manajemen Kelas & Mapel:** daftar kelas aktif, assignment guru ke kelas/mapel, homeroom opsional.
+- **Input Nilai Cepat:** grid spreadsheet (baris siswa, kolom komponen), validasi skala (0–100, rubrik 1–4, custom), tagging kompetensi, lampiran bukti, konversi otomatis ke predikat.
+- **Penilaian Kompetensi:** menghubungkan penilaian ke banyak kompetensi, laporan capaian per siswa/mapel/kompetensi, rekomendasi remedial.
+- **Rangkuman & Analitik:** rekap nilai, grafik tren kelas, deteksi outlier, ketuntasan belajar.
+- **Penerbitan Rapor:** komposisi nilai akhir sesuai bobot, narasi deskriptif, tanda tangan digital, export PDF/Excel, share link aman.
+- **Impor/Ekspor:** impor roster, penilaian, skor; ekspor nilai dan rapor dengan mapping kolom dan laporan error.
+- **Mode Offline:** input nilai offline, antrean sync, penanda konflik, audit trail.
+- **Manajemen Kurikulum:** memilih kurikulum aktif, mengelola kompetensi CP/TP/KD per mapel.
+- **Berbagi & Notifikasi:** share rapor via link/token/email (expired otomatis), notifikasi nilai baru atau remedial.
+
+### Siswa
+- **Portal Nilai Pribadi:** nilai per mapel/kompetensi, grafik progres, predikat, catatan guru, rekomendasi remedial.
+- **Rapor Online & Unduh:** akses rapor publish, unduh PDF, simpan lokal, dukungan offline.
+- **Keamanan & Privasi:** akses hanya ke data pribadi, link share dilindungi token dan kadaluarsa.
+
+### Superadmin & Admin Sekolah
+- **Plan & Subscription:** kelola paket Free/Pro, atur kuota (siswa, kelas, penilaian/bulan, storage, ekspor/share), monitoring usage.
+- **Promosi & Kupon:** buat promo diskon, tetapkan ke sekolah, pantau konversi.
+- **Audit & Kepatuhan:** audit log perubahan, laporan penggunaan per sekolah.
+- **Setup Sekolah:** pembuatan sekolah, pengaturan timezone/NPSN, impor data awal, kelola grade scale & kurikulum default.
+
+### Fitur Lintas Peran
+- **Offline-First & Sinkronisasi:** penyimpanan lokal (IndexedDB/SQLite), antrean sync idempoten, resolusi konflik last-writer-wins dengan konfirmasi pengguna.
+- **Keamanan & Akses:** Supabase Auth + Row Level Security; guru akses kelas yang ditugaskan, siswa hanya data sendiri, superadmin bypass.
+- **Skala Penilaian & Predikat:** grade scale fleksibel per sekolah, konversi angka ke predikat beserta deskripsi capaian.
+- **Pencarian & Filter:** mencari siswa/kelas/mapel/kompetensi/nilai; filter tanggal, jenis penilaian, kompetensi, status (missing/late).
+- **Ekspor & Template:** template Excel siap pakai (roster, nilai, rapor), ekspor massal per kelas/semester.
+- **Notifikasi:** pemberitahuan nilai baru, rapor publish, remedial, pengingat PTS/UAS.
+- **Aksesibilitas & Lokal:** Bahasa Indonesia, siap multi-bahasa, format tanggal Asia/Jakarta, mode terang/gelap, opsi ukuran font.
+- **Free vs Pro:** fitur identik, hanya dibatasi kuota (contoh: Free maks 50 siswa, 3 kelas, 100 penilaian/bulan, 200 MB storage, 10 ekspor/bulan, 30 share rapor/bulan). Saat limit tercapai pengguna tidak bisa menambah data baru, namun tetap dapat melihat/mengunduh data lama.
 
 ---
 
 ## 5. Tech Stack & Tools
 
-- **Framework**: Next.js (App Router) for file-based routing, SSR/SSG, and API routes.
-- **Language**: TypeScript for type safety.
-- **UI Library**: React 18 for component-based UI.
-- **Styling**: Plain CSS via `globals.css` (global reset) and `theme.css` (sectional styling). Can easily migrate to CSS Modules or Tailwind in the future.
-- **Backend**: Node.js runtime provided by Next.js API routes.
-- **Password Hashing**: bcrypt (npm package).
-- **Session/JWT**: NextAuth.js or custom JWT logic (to be decided in implementation).
-- **IDE & Dev Tools**: VS Code with ESLint, Prettier extensions. Optionally, Cursor.ai for AI-assisted coding.
+- **Frontend:** Next.js (App Router) + React 18, TypeScript, Tailwind CSS (v4) dengan dukungan tema terang/gelap, shadcn/ui untuk komponen UI.
+- **State Management:** React Query/TanStack Query untuk data online, IndexedDB/SQLite (via local-first storage library) untuk cache offline.
+- **Backend:** Supabase (PostgreSQL + Row Level Security), Drizzle ORM untuk akses data, Supabase Functions (Edge Functions) untuk proses server-side khusus (mis. generate PDF, audit).
+- **Auth & Security:** Supabase Auth, RLS policies, tokenized share links, audit logging.
+- **File Storage:** Supabase Storage untuk lampiran nilai & tanda tangan digital.
+- **Deployment & Ops:** Docker untuk environment lokal, Vercel/Netlify untuk frontend, Supabase hosting untuk backend.
+- **Integrasi PDF:** library server-side (mis. @react-pdf/renderer atau pdfkit) yang berjalan di Edge Function/Worker.
+- **Analitik & Visualisasi:** Charting library (mis. Recharts atau Chart.js) untuk grafik tren.
 
 ---
 
 ## 6. Non-Functional Requirements
 
-- **Performance**: Initial page load under 200 ms on a standard broadband connection. API responses under 300 ms.
-- **Security**:
-  - HTTPS only in production.
-  - Proper CORS, CSRF protection for API routes.
-  - Secure password storage (bcrypt with salt).
-  - No credentials or secrets checked into version control.
-- **Scalability**: Structure must support adding database integration, caching layers, and advanced auth flows without rewiring core app.
-- **Usability**: Forms should give real-time feedback on invalid input. Layout must be responsive (mobile > 320 px).
-- **Maintainability**: Code must adhere to TypeScript strict mode. Linting & formatting enforced by ESLint/Prettier.
+- **Kinerja:**
+  - Operasi grid nilai harus responsif untuk kelas hingga 50 siswa per sesi.
+  - Sinkronisasi offline → online selesai < 5 detik untuk 500 catatan nilai.
+  - Generasi rapor PDF < 10 detik per siswa.
+- **Keamanan:**
+  - Semua API dilindungi RLS, akses berbasis peran.
+  - Link share rapor memiliki token unik dan masa kadaluarsa.
+  - Audit log mencatat perubahan kritis (nilai, rapor, kuota).
+  - Penyimpanan file memerlukan izin dan path terisolasi per sekolah.
+- **Reliabilitas:**
+  - Mekanisme retry untuk sinkronisasi gagal.
+  - Backup database otomatis (mengandalkan Supabase schedule) + export manual oleh superadmin.
+- **Usability:**
+  - UI bilingual-ready (mulai Bahasa Indonesia), adaptif mobile/desktop, dukungan mode terang/gelap.
+  - Validasi real-time pada grid nilai, notifikasi jelas saat kuota mencapai limit.
+- **Maintainability:**
+  - Struktur modul terpisah per domain (kelas, penilaian, rapor, subscription).
+  - Dokumentasi API, event offline sync, dan konvensi komponen.
 
 ---
 
 ## 7. Constraints & Assumptions
 
-- **No Database**: Dashboard uses only `data.json`; real database integration is deferred.
-- **Node Version**: Requires Node.js >= 14.
-- **Next.js Version**: Built on Next.js 13+ App Router.
-- **Authentication**: Assumes availability of bcrypt or NextAuth.js at implementation time.
-- **Hosting**: Targets serverless or Node.js-capable hosting (e.g., Vercel, Netlify).
-- **Browser Support**: Modern evergreen browsers; no IE11 support required.
+- Target utama sekolah menengah di Indonesia dengan konektivitas internet tidak selalu stabil.
+- Perangkat pengguna bervariasi (desktop, tablet, smartphone) dengan dukungan PWA untuk mode offline.
+- Supabase menjadi sumber tunggal untuk auth, database, dan storage.
+- PDF rapor harus mengikuti format standar sekolah (dapat dikustomisasi melalui template pre-defined).
+- Konversi nilai ke predikat mengikuti skala yang dapat dikonfigurasi per sekolah.
+- Paket Free harus tetap menarik dengan fitur lengkap namun dibatasi kuota.
 
 ---
 
-## 8. Known Issues & Potential Pitfalls
+## 8. Risiko & Mitigasi
 
-- **Static Data Limitation**: `data.json` is only for demo. A real API or database will be needed to avoid stale data.
-  *Mitigation*: Define a clear interface for data fetching so swapping to a live endpoint is trivial.
-
-- **Global CSS Conflicts**: Using global styles can lead to unintended overrides.
-  *Mitigation*: Plan to migrate to CSS Modules or utility-first CSS in Phase 2.
-
-- **API Route Ambiguity**: Single `/api/auth/route.ts` handling both sign-up and sign-in could get complex.
-  *Mitigation*: Clearly branch on HTTP method (`POST /register` vs. `POST /login`) or split into separate files.
-
-- **Lack of Testing**: No test suite means regressions can slip in.
-  *Mitigation*: Build a minimal Jest + React Testing Library setup in an early iteration.
-
-- **Error Handling Gaps**: Client and server must handle edge cases (network failures, malformed input).
-  *Mitigation*: Define a standard error response schema and show user-friendly messages.
+- **Sinkronisasi Offline Kompleks:** Konflik data antar perangkat bisa terjadi.
+  - *Mitigasi:* Gunakan versi timestamp + last-writer-wins, tampilkan peringatan konflik, simpan audit detail.
+- **Konversi PDF Berat di Edge:** Beban proses tinggi untuk banyak siswa sekaligus.
+  - *Mitigasi:* Batch processing, antrean job (Supabase Functions + cron), caching hasil.
+- **Manajemen Kuota Rumit:** Risiko overshoot jika penghitungan kuota tidak konsisten.
+  - *Mitigasi:* Simpan usage meter terpusat, jalankan validasi server-side pada setiap operasi penambahan data.
+- **Keamanan Share Link:** Link bocor dapat disalahgunakan.
+  - *Mitigasi:* Token random panjang, expire otomatis, opsi revoke manual.
+- **Kepatuhan Data Pribadi:** Data siswa sensitif.
+  - *Mitigasi:* Terapkan enkripsi in-transit (HTTPS), kebijakan akses minimal, audit log lengkap.
 
 ---
 
-This PRD should serve as the single source of truth for the AI model or any developer generating the next set of technical documents: Tech Stack Doc, Frontend Guidelines, Backend Structure, App Flow, File Structure, and IDE Rules. It contains all functional and non-functional requirements with no ambiguity, enabling seamless downstream development.
+Dokumen ini menjadi acuan utama bagi tim desain, frontend, backend, dan QA dalam mengimplementasikan RaportSiswa sesuai fitur yang telah disepakati.

@@ -5,20 +5,18 @@ import Link from "next/link"
 import Image from "next/image"
 import { useSession } from "@/lib/auth-client"
 import {
-  IconCamera,
-  IconChartBar,
-  IconDashboard,
+  IconBuildingCommunity,
+  IconChalkboard,
   IconDatabase,
-  IconFileAi,
   IconFileDescription,
-  IconFileWord,
-  IconFolder,
+  IconFileSpreadsheet,
   IconHelp,
   IconListDetails,
   IconReport,
-  IconSearch,
+  IconSchool,
   IconSettings,
-  IconUsers,
+  IconShieldStar,
+  IconUpload,
 } from "@tabler/icons-react"
 
 import { NavDocuments } from "@/components/nav-documents"
@@ -38,127 +36,100 @@ import {
 const staticData = {
   navMain: [
     {
-      title: "Dashboard",
-      url: "#",
-      icon: IconDashboard,
+      title: "Dasbor Guru",
+      url: "/dashboard/guru",
+      icon: IconChalkboard,
+      isActive: (pathname: string) => pathname.startsWith("/dashboard/guru"),
     },
     {
-      title: "Lifecycle",
-      url: "#",
+      title: "Input Nilai Guru",
+      url: "/dashboard/guru/input",
       icon: IconListDetails,
     },
     {
-      title: "Analytics",
-      url: "#",
-      icon: IconChartBar,
+      title: "Impor Nilai Guru",
+      url: "/dashboard/guru/import",
+      icon: IconFileSpreadsheet,
     },
     {
-      title: "Projects",
-      url: "#",
-      icon: IconFolder,
+      title: "Dasbor Admin Sekolah",
+      url: "/dashboard/sekolah",
+      icon: IconBuildingCommunity,
+      isActive: (pathname: string) => pathname.startsWith("/dashboard/sekolah"),
     },
     {
-      title: "Team",
-      url: "#",
-      icon: IconUsers,
-    },
-  ],
-  navClouds: [
-    {
-      title: "Capture",
-      icon: IconCamera,
-      isActive: true,
-      url: "#",
-      items: [
-        {
-          title: "Active Proposals",
-          url: "#",
-        },
-        {
-          title: "Archived",
-          url: "#",
-        },
-      ],
+      title: "Input Data Sekolah",
+      url: "/dashboard/sekolah/input",
+      icon: IconDatabase,
     },
     {
-      title: "Proposal",
-      icon: IconFileDescription,
-      url: "#",
-      items: [
-        {
-          title: "Active Proposals",
-          url: "#",
-        },
-        {
-          title: "Archived",
-          url: "#",
-        },
-      ],
+      title: "Impor Data Sekolah",
+      url: "/dashboard/sekolah/import",
+      icon: IconUpload,
     },
     {
-      title: "Prompts",
-      icon: IconFileAi,
-      url: "#",
-      items: [
-        {
-          title: "Active Proposals",
-          url: "#",
-        },
-        {
-          title: "Archived",
-          url: "#",
-        },
-      ],
+      title: "Portal Siswa",
+      url: "/dashboard/siswa",
+      icon: IconSchool,
+      isActive: (pathname: string) => pathname.startsWith("/dashboard/siswa"),
+    },
+    {
+      title: "Panel Superadmin",
+      url: "/dashboard/superadmin",
+      icon: IconShieldStar,
+      isActive: (pathname: string) => pathname.startsWith("/dashboard/superadmin"),
     },
   ],
   navSecondary: [
     {
-      title: "Settings",
+      title: "Pengaturan Sekolah",
       url: "#",
       icon: IconSettings,
     },
     {
-      title: "Get Help",
+      title: "Pusat Bantuan",
       url: "#",
       icon: IconHelp,
     },
     {
-      title: "Search",
+      title: "Log Import",
       url: "#",
-      icon: IconSearch,
+      icon: IconReport,
     },
   ],
   documents: [
     {
-      name: "Data Library",
-      url: "#",
-      icon: IconDatabase,
+      name: "Template Penilaian Guru",
+      url: "/templates/guru-penilaian-template.xlsx",
+      icon: IconFileSpreadsheet,
     },
     {
-      name: "Reports",
-      url: "#",
-      icon: IconReport,
+      name: "Template Import Nilai Guru",
+      url: "/templates/guru-import-template.xlsx",
+      icon: IconFileSpreadsheet,
     },
     {
-      name: "Word Assistant",
-      url: "#",
-      icon: IconFileWord,
+      name: "Template Roster Sekolah",
+      url: "/templates/sekolah-roster-template.xlsx",
+      icon: IconFileDescription,
     },
   ],
 }
 
 export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
   const { data: session } = useSession()
-  
-  const userData = session?.user ? {
-    name: session.user.name || "User",
-    email: session.user.email,
-    avatar: session.user.image || "/codeguide-logo.png",
-  } : {
-    name: "Guest",
-    email: "guest@example.com", 
-    avatar: "/codeguide-logo.png",
-  }
+
+  const userData = session?.user
+    ? {
+        name: session.user.name || "User",
+        email: session.user.email,
+        avatar: session.user.image || "/codeguide-logo.png",
+      }
+    : {
+        name: "Guest",
+        email: "guest@example.com",
+        avatar: "/codeguide-logo.png",
+      }
 
   return (
     <Sidebar collapsible="offcanvas" {...props}>
@@ -170,8 +141,16 @@ export function AppSidebar({ ...props }: React.ComponentProps<typeof Sidebar>) {
               className="data-[slot=sidebar-menu-button]:!p-1.5"
             >
               <Link href="/">
-                <Image src="/codeguide-logo.png" alt="CodeGuide" width={32} height={32} className="rounded-lg" />
-                <span className="text-base font-semibold font-parkinsans">CodeGuide</span>
+                <Image
+                  src="/codeguide-logo.png"
+                  alt="RaportSiswa"
+                  width={32}
+                  height={32}
+                  className="rounded-lg"
+                />
+                <span className="font-parkinsans text-base font-semibold">
+                  RaportSiswa
+                </span>
               </Link>
             </SidebarMenuButton>
           </SidebarMenuItem>

@@ -1,6 +1,6 @@
-# Codeguide Starter Fullstack
+# RaportSiswa Platform
 
-A modern web application starter template built with Next.js 15, featuring authentication, database integration, and dark mode support.
+RaportSiswa adalah aplikasi web multi-tenant untuk sekolah-sekolah di Indonesia guna mengelola penilaian harian, capaian kompetensi, dan penerbitan rapor digital secara terpadu. Platform ini dibangun di atas Next.js 15 dengan integrasi Supabase (PostgreSQL, Auth, Storage) serta mendukung mode offline-first agar guru tetap dapat menginput nilai meski koneksi tidak stabil.
 
 ## Tech Stack
 
@@ -102,21 +102,19 @@ NEXT_PUBLIC_BETTER_AUTH_URL=http://localhost:3000
 
 ## Features
 
-- 🔐 Authentication with Better Auth (email/password)
-- 🗄️ PostgreSQL Database with Drizzle ORM
-- 🎨 40+ shadcn/ui components (New York style)
-- 🌙 Dark mode with system preference detection
-- 🚀 App Router with Server Components and Turbopack
-- 📱 Responsive design with TailwindCSS v4
-- 🎯 Type-safe database operations
-- 🔒 Modern authentication patterns
-- 🐳 Full Docker support with multi-stage builds
-- 🚀 Production-ready deployment configuration
+- 🏫 Multi-tenant management untuk banyak sekolah beserta kuota paket Free & Pro.
+- 📝 Grid penilaian kompetensi dengan bobot otomatis, lampiran bukti, dan validasi skala.
+- 📊 Analitik ketuntasan belajar, deteksi outlier, dan rekomendasi remedial berbasis ambang batas.
+- 📄 Penerbitan rapor digital lengkap dengan narasi capaian, tanda tangan elektronik, serta share link aman.
+- 🔄 Mode offline-first dengan antrean sinkronisasi, deteksi konflik, dan audit trail.
+- 🔐 Supabase Auth + Row Level Security agar akses guru, siswa, dan superadmin tetap terkontrol.
+- 📥 Impor/ekspor Excel dengan mapping kolom, template siap pakai, dan laporan error per baris.
+- 📨 Portal siswa & notifikasi publish rapor/nilai untuk menjaga komunikasi real-time.
 
 ## Project Structure
 
 ```
-codeguide-starter-fullstack/
+RaportSiswa/
 ├── app/                        # Next.js app router pages
 │   ├── globals.css            # Global styles with dark mode
 │   ├── layout.tsx             # Root layout with providers
